@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>講義音声ノートAI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="app-container">
+        <header class="app-header">
+            <h1 class="logo"><i class="fa-solid fa-graduation-cap"></i> 講義音声ノートAI</h1>
+            <button id="settingsBtn" class="icon-btn" aria-label="Settings">
+                <i class="fa-solid fa-gear"></i>
+            </button>
+        </header>
+
+        <main>
+            <!-- Settings Modal (Hidden by default) -->
+            <div id="settingsModal" class="modal hidden">
+                <div class="modal-content glass-panel">
+                    <div class="modal-header">
+                        <h2>設定</h2>
+                        <button id="closeSettings" class="close-btn">&times;</button>
+                    </div>
+                    <div class="input-group">
+                        <label for="apiKey">Gemini API Key</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="apiKey" placeholder="AIwaSy..." autocomplete="off">
+                            <button id="toggleKeyVisibility" class="icon-btn-small"><i
+                                    class="fa-regular fa-eye"></i></button>
+                        </div>
+                        <p class="helper-text">キーはブラウザにのみ保存されます。</p>
+                    </div>
+                    <button id="saveKeyBtn" class="primary-btn full-width">保存</button>
+                </div>
+            </div>
+
+            <!-- Input Section -->
+            <section class="input-section glass-panel">
+                <div class="input-group">
+                    <label for="lectureName">講義名</label>
+                    <input type="text" id="lectureName" placeholder="例: マクロ経済学 第1回">
+                </div>
+
+                <div class="input-group">
+                    <label>音声ファイル</label>
+                    <div class="file-drop-area" id="dropArea">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <p>クリックしてファイルを選択</p>
+                        <span class="file-limit">最大 20MB (MP3, WAV, M4A等)</span>
+                        <input type="file" id="audioFile" accept="audio/*" hidden>
+                    </div>
+                    <div id="fileInfo" class="file-info hidden">
+                        <i class="fa-solid fa-file-audio"></i>
+                        <span id="fileName">lecture.mp3</span>
+                        <button id="removeFile" class="icon-btn-small">&times;</button>
+                    </div>
+                </div>
+
+                <button id="generateBtn" class="primary-btn full-width shine-effect" disabled>
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    ノートを作成
+                </button>
+            </section>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="loading-state hidden">
+                <div class="loader"></div>
+                <p>AIが講義を分析中...</p>
+                <span class="loading-subtext">これには数分かかる場合があります</span>
+            </div>
+
+            <!-- Output Section -->
+            <div id="outputContainer" class="output-container hidden">
+
+                <!-- Summary Card -->
+                <section class="result-card glass-panel" style="animation-delay: 0.1s">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-bolt"></i> 3行要約</h3>
+                        <button class="copy-btn" data-target="summaryContent" title="コピー">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </div>
+                    <div id="summaryContent" class="card-content"></div>
+                </section>
+
+                <!-- Points Card -->
+                <section class="result-card glass-panel" style="animation-delay: 0.2s">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-list-check"></i> 重要ポイント</h3>
+                        <button class="copy-btn" data-target="pointsContent" title="コピー">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </div>
+                    <div id="pointsContent" class="card-content list-content"></div>
+                </section>
+
+                <!-- Quiz Section -->
+                <section id="quizSection" class="result-card glass-panel hidden" style="animation-delay: 0.25s">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-puzzle-piece"></i> 理解度クイズ</h3>
+                    </div>
+                    <div id="quizContainer" class="quiz-container">
+                        <!-- Questions will be injected here -->
+                    </div>
+
+                    <!-- Result / Weakness Report -->
+                    <div id="quizResult" class="quiz-result hidden">
+                        <h4><i class="fa-solid fa-chart-pie"></i> 分析レポート</h4>
+                        <div id="weaknessReport" class="weakness-report"></div>
+                        <button id="retryBtn" class="primary-btn small-btn">
+                            <i class="fa-solid fa-rotate-right"></i> 間違えた問題を復習
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Transcript Card -->
+                <section class="result-card glass-panel" style="animation-delay: 0.3s">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-align-left"></i> 全文文字起こし</h3>
+                        <button class="copy-btn" data-target="transcriptContent" title="コピー">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </div>
+                    <div id="transcriptContent" class="card-content scrollable"></div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
